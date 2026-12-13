@@ -77,12 +77,3 @@ Con **Crear lote con foto** puedes subir JPG, PNG o WebP de hasta 4 MB. La API a
 | **Observabilidad** | `backend/telemetria.py` e `infra/` | Los logs JSON incluyen el identificador de traza, Prometheus registra las solicitudes y sus duraciones, y Tempo muestra la solicitud HTTP y el span de SQLite. |
 | **Contenedores** | `compose.yaml` y Dockerfiles | Levanta y verifica en vivo el frontend, la API, Tempo, Prometheus y Grafana. |
 
-## Postman y defensa de 15 minutos
-
-La [colección de Postman](pruebas/Tribuna.postman_collection.json) prueba autenticación, roles, importación, subida de un JPG, rollback, pujas simultáneas, liquidación y métricas. Ejecútala contra una sala de demostración nueva para que el lote inicial esté disponible. Los pasos para aislarla y las pruebas en el navegador están en la [guía de defensa](pruebas/defensa.md).
-
-1. **2 min.** Presenta Tribuna y muestra el arranque con Docker.
-2. **3 min.** Inicia sesión como moderador. Importa una ficha y crea otro lote subiendo una foto. Enseña las fichas en estado borrador.
-3. **5 min.** Ejecuta las pruebas de Postman en la instancia de prueba. Muestra el `500` controlado, el historial intacto, los resultados `201` y `409`, el ganador y el descuento de 110 créditos al cerrar.
-4. **3 min.** En los logs localiza el `trace_id`. En Grafana, consulta `subasta_pujas_total` en Prometheus y abre la traza en Tempo. Reinicia la API de prueba y abre de nuevo el lote cerrado para demostrar persistencia.
-5. **2 min.** Señala los comentarios SOLID y el punto de la transacción donde se simula el fallo.
