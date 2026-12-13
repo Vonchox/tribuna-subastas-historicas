@@ -1,0 +1,48 @@
+.pagina-acceso { min-height: 100vh; background: #f6f3ed; }
+.pagina-acceso .barra { justify-content: space-between; }
+.enlace-regreso { color: #304b65; font-size: .89rem; font-weight: 700; text-decoration: none; }
+.enlace-regreso:hover, .visitante-acceso:hover { text-decoration: underline; text-underline-offset: .24em; }
+.acceso { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: clamp(32px, 6.8vw, 104px); align-items: center; padding-block: clamp(34px, 6vw, 84px); }
+.panel-contexto { min-width: 0; }
+.pieza-acceso { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .54fr); align-items: center; overflow: hidden; min-height: 253px; margin: 0; padding: clamp(22px, 3.5vw, 38px); border-radius: 14px; background: radial-gradient(ellipse at 70% 30%, #254766, #10273f 72%); color: #fff8e9; }
+.pieza-acceso > div { z-index: 1; }
+.pieza-acceso .categoria { margin-bottom: .65rem; }
+.titular-acceso { max-width: 13ch; margin: 0 0 1.05rem; font: 700 clamp(1.8rem, 3.6vw, 3.2rem) / 1.02 Georgia, serif; letter-spacing: -.045em; }
+.ficha-acceso { margin: 0; color: #d5e0e9; font-size: .79rem; }
+.pieza-acceso img { width: 100%; height: 178px; object-fit: cover; object-position: center 56%; border: 1px solid #e9d5a0a0; border-radius: 50% 50% 8px 8px / 36% 36% 8px 8px; box-shadow: 0 14px 32px #070f1d68; }
+.cuentas-demo { margin-top: clamp(24px, 4vw, 36px); }
+.cuentas-demo h2 { margin: 0 0 .22rem; font: 700 1.31rem/1.25 Georgia, serif; }
+.cuentas-demo p { margin: 0 0 13px; color: #465b6e; font-size: .88rem; }
+.roles-demo { display: grid; gap: 8px; }
+.rol-demo { display: flex; width: 100%; min-height: 59px; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; color: #182d44; background: #fffdf9; border: 1px solid #dedace; border-radius: 8px; text-align: left; }
+.rol-demo:hover { border-color: #a58a52; }
+.rol-demo[aria-pressed="true"] { background: #f7ebd0; border-color: #9e804a; }
+.rol-demo strong, .rol-demo small { display: block; }
+.rol-demo strong { font-size: .91rem; }
+.rol-demo small { margin-top: 1px; color: #42576b; font-size: .77rem; }
+.rol-demo > span:last-child { color: #705625; font-size: 1rem; }
+.panel-acceso { width: 100%; padding: clamp(26px, 4.1vw, 52px); border: 1px solid #e4dfd3; border-radius: 16px; background: #fffefb; box-shadow: 0 16px 46px #10243a14; }
+.panel-acceso h1 { margin: 0 0 .65rem; color: #162c45; font: 700 clamp(2rem, 3.5vw, 3.15rem)/1.06 Georgia, serif; letter-spacing: -.048em; }
+.ayuda-acceso { margin: 0 0 25px; color: #465b6e; font-size: .95rem; }
+.formulario-acceso { display: grid; }
+.formulario-acceso label { margin-bottom: 6px; color: #233b53; font-size: .9rem; font-weight: 700; }
+.formulario-acceso input { width: 100%; min-height: 48px; border: 1px solid #bac4cc; border-radius: 8px; padding: 10px 12px; color: #172d43; background: white; font: inherit; }
+.formulario-acceso > input { margin-bottom: 18px; }
+.campo-clave { position: relative; }
+.campo-clave input { padding-right: 84px; }
+.campo-clave button { position: absolute; top: 5px; right: 5px; bottom: 5px; border: 0; border-radius: 5px; padding: 0 9px; color: #294a69; background: transparent; font-size: .78rem; font-weight: 700; }
+.campo-clave button:hover { background: #ecf1f6; }
+.estado-acceso { min-height: 23px; margin: 9px 0; color: #4b6075; font-size: .81rem; overflow-wrap: anywhere; }
+.estado-acceso[data-tipo="error"] { color: #a22831; font-weight: 650; }
+.boton-acceso { justify-content: space-between; min-height: 49px; color: #fff8e9; background: #162e48; }
+.boton-acceso:hover { background: #244663; }
+.boton-acceso span { color: #f4cf7f; font-size: 1.12rem; }
+.visitante-acceso { display: inline-block; margin-top: 23px; color: #304b65; text-decoration: none; font-size: .86rem; font-weight: 700; }
+
+@media (max-width: 760px) {
+  .acceso { grid-template-columns: minmax(0, 1fr); gap: 22px; max-width: 540px; }
+  .panel-contexto { display: contents; }
+  .pieza-acceso { min-height: 172px; padding-block: 18px; }
+  .pieza-acceso img { height: 133px; object-fit: contain; background: #c6c1b7; }
+  .cuentas-demo { margin-top: 0; grid-row: 3; }
+}

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sala de subastas de antigüedades y curiosidades históricas con créditos ficticios.">
+  <title>Tribuna | Objetos con historia</title>
+  <link rel="stylesheet" href="./estaticos/estilos.css">
+  <script src="./estaticos/app.js" type="module"></script>
+</head>
+<body>
+  <a class="salto" href="#sala">Saltar a la subasta</a>
+  <header class="cabecera">
+    <div class="contenedor barra">
+      <a class="marca" href="#sala" id="inicio"><span class="emblema" aria-hidden="true">T</span>Tribuna</a>
+      <nav aria-label="Navegación principal">
+        <a href="#sala" id="navegar-sala">Sala</a>
+        <a href="#coleccion">Lotes</a>
+        <a href="#gestion" id="nav-gestion" hidden>Gestión</a>
+      </nav>
+      <div class="sesion">
+        <span id="perfil" hidden></span>
+        <a href="./login.html" id="sesion" class="boton boton-sesion">Iniciar sesión</a>
+        <button type="button" id="cerrar-sesion" class="boton boton-sesion" hidden>Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="sala" class="sala" aria-labelledby="titulo-sala" tabindex="-1">
+      <div class="contenedor escenario">
+        <div class="pieza">
+          <div class="sello-lote">
+            <span id="estado-lote" class="estado">Sala de subastas</span>
+            <span id="lote-numero"></span>
+          </div>
+          <figure class="marco">
+            <img id="pieza-foto" width="530" height="345" alt="" hidden>
+            <figcaption><a id="fuente-pieza" target="_blank" rel="noreferrer" hidden>Ficha en el museo <span aria-hidden="true">↗</span></a></figcaption>
+          </figure>
+        </div>
+        <div class="oferta">
+          <p class="categoria">Objetos con historia</p>
+          <h1 id="titulo-sala">Sala de subastas</h1>
+          <p id="descripcion-lote">Consulta los lotes y participa con créditos de demostración.</p>
+          <div id="datos-lote" class="panel-precio" hidden>
+            <div><span id="precio-etiqueta">Puja actual</span><p><strong id="precio">–</strong> créditos</p></div>
+            <dl>
+              <div><dt id="lider-etiqueta">Líder</dt><dd id="lider">–</dd></div>
+              <div><dt id="minimo-etiqueta">Puja mínima</dt><dd id="minimo">–</dd></div>
+            </dl>
+          </div>
+          <form id="puja-form" class="puja-form" hidden>
+            <label for="monto">Tu oferta en créditos</label>
+            <div class="puja-controles">
+              <input id="monto" name="monto" type="number" step="1" min="1" max="100000" required>
+              <button type="submit" class="boton amarillo">Registrar puja <span aria-hidden="true">↗</span></button>
+            </div>
+          </form>
+          <a href="./login.html" class="boton amarillo" id="entrar-puja" hidden>Ingresar para pujar <span aria-hidden="true">↗</span></a>
+          <div class="acciones-moderacion" id="acciones-moderacion" hidden>
+            <button type="button" class="boton amarillo" id="abrir-lote" hidden>Abrir lote</button>
+            <button type="button" class="boton contorno" id="cerrar-lote" hidden>Cerrar y adjudicar</button>
+          </div>
+          <p id="mensaje-sala" class="mensaje-sala" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="contenedor recorrido">
+      <section id="actividad" class="actividad" aria-labelledby="titulo-historial">
+        <header class="seccion-titulo">
+          <h2 id="titulo-historial">Historial de pujas</h2>
+          <span id="cuenta-pujas" class="cuenta">0 pujas</span>
+        </header>
+        <ol id="historial" class="historial" aria-label="Pujas del lote seleccionado"><li class="vacio">Cargando sala…</li></ol>
+      </section>
+
+      <section id="coleccion" class="coleccion" aria-labelledby="titulo-coleccion">
+        <header class="seccion-titulo">
+          <h2 id="titulo-coleccion">Lotes</h2>
+          <a href="#sala" id="volver-sala">Volver a la sala <span aria-hidden="true">↑</span></a>
+        </header>
+        <ul class="tarjetas" id="lista-lotes" aria-label="Lotes disponibles"></ul>
+      </section>
+    </div>
+
+    <section id="gestion" class="gestion" aria-labelledby="titulo-gestion" hidden>
+      <div class="contenedor">
+        <header class="gestion-cabecera">
+          <div><h2 id="titulo-gestion">Gestión de lotes</h2><p>Crea un lote como borrador y ábrelo cuando esté listo para recibir pujas.</p></div>
+          <button type="button" class="boton azul" id="nuevo-lote" aria-expanded="false" aria-controls="alta-manual">Crear lote con foto <span aria-hidden="true">+</span></button>
+        </header>
+        <div id="alta-manual" class="alta-manual" hidden></div>
+        <div class="seccion-titulo catalogo-titulo">
+          <h3>Catálogo del Museo de Arte de Cleveland</h3>
+          <button type="button" class="boton claro" id="actualizar-catalogo">Consultar la API</button>
+        </div>
+        <p class="fuente-catalogo" id="fuente-catalogo" role="status"></p>
+        <ul class="tarjetas" id="lista-catalogo" aria-label="Piezas importables"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor"><span>Tribuna · Créditos ficticios</span><a href="https://github.com/Vonchox/tribuna-subastas-historicas">Ver el proyecto <span aria-hidden="true">↗</span></a></div>
+  </footer>
+
+  <dialog id="dialogo" aria-labelledby="dialogo-titulo">
+    <header><h2 id="dialogo-titulo"></h2><button type="button" id="cerrar-dialogo" aria-label="Cerrar ventana">×</button></header>
+    <div id="dialogo-cuerpo"></div>
+  </dialog>
+</body>
+</html>
