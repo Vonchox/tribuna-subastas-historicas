@@ -1,0 +1,65 @@
+name: tribuna-historica
+
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "${SUBASTA_HOST:-127.0.0.1}:${SUBASTA_PUERTO:-8094}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    build: ./backend
+    environment:
+      SUBASTA_DEMO: ${SUBASTA_DEMO:-1}
+      SUBASTA_DB: /datos/subasta.db
+      SUBASTA_CLAVE_JWT: ${SUBASTA_CLAVE_JWT:-}
+      SUBASTA_CLAVE_MODERADOR: ${SUBASTA_CLAVE_MODERADOR:-}
+      SUBASTA_CLAVE_POSTOR1: ${SUBASTA_CLAVE_POSTOR1:-}
+      SUBASTA_CLAVE_POSTOR2: ${SUBASTA_CLAVE_POSTOR2:-}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://tempo:4318/v1/traces
+    volumes:
+      - subastas:/datos
+    depends_on:
+      - tempo
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+
+  tempo:
+    image: grafana/tempo:2.6.1
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./infra/tempo.yaml:/etc/tempo.yaml:ro
+      - trazas:/var/tempo
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./infra/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - metricas:/prometheus
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${SUBASTA_GRAFANA_CLAVE:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    ports:
+      - "127.0.0.1:${SUBASTA_GRAFANA_PUERTO:-3194}:3000"
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana:/var/lib/grafana
+    depends_on:
+      - prometheus
+      - tempo
+
+volumes:
+  subastas:
+  trazas:
+  metricas:
+  grafana:

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inicia sesión en Tribuna para participar en la subasta de objetos con historia.">
+  <title>Iniciar sesión | Tribuna</title>
+  <link rel="stylesheet" href="/estaticos/estilos.css">
+  <link rel="stylesheet" href="/estaticos/login.css">
+  <script src="/estaticos/login.js" type="module"></script>
+</head>
+<body class="pagina-acceso">
+  <header class="cabecera">
+    <div class="contenedor barra">
+      <a class="marca" href="/"><span class="emblema" aria-hidden="true">T</span>Tribuna</a>
+      <a class="enlace-regreso" href="/">Volver a la sala <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="contenedor acceso">
+    <div class="panel-contexto">
+      <div class="pieza-acceso">
+        <div>
+          <p class="categoria">Objetos con historia</p>
+          <p class="titular-acceso">Una sala para coleccionistas.</p>
+          <p class="ficha-acceso">Reloj Fabergé del Kremlin, hacia 1913</p>
+        </div>
+        <img src="/estaticos/imagenes/cleveland/142773.jpg" alt="" width="637" height="900">
+      </div>
+
+      <section id="cuentas-demo" class="cuentas-demo" aria-labelledby="titulo-demo" hidden>
+        <h2 id="titulo-demo">Cuentas de demostración</h2>
+        <p>Elige una cuenta para completar el formulario.</p>
+        <div class="roles-demo">
+          <button type="button" class="rol-demo" data-demo="moderador" aria-pressed="false" hidden>
+            <span><strong>Moderación</strong><small>Administra lotes y adjudica al ganador</small></span>
+            <span aria-hidden="true">↗</span>
+          </button>
+          <button type="button" class="rol-demo" data-demo="postor1" aria-pressed="false" hidden>
+            <span><strong>Postor 1</strong><small>Participa en la subasta con créditos de prueba</small></span>
+            <span aria-hidden="true">↗</span>
+          </button>
+          <button type="button" class="rol-demo" data-demo="postor2" aria-pressed="false" hidden>
+            <span><strong>Postor 2</strong><small>Compite desde otra pestaña o dispositivo</small></span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel-acceso" aria-labelledby="titulo-acceso">
+      <h1 id="titulo-acceso">Iniciar sesión</h1>
+      <p class="ayuda-acceso">Entra a Tribuna para pujar o gestionar los lotes de la sala.</p>
+      <form id="formulario-acceso" action="/token" method="post" class="formulario-acceso">
+        <label for="usuario">Usuario</label>
+        <input id="usuario" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+
+        <label for="clave">Contraseña</label>
+        <div class="campo-clave">
+          <input id="clave" name="password" type="password" autocomplete="current-password" required>
+          <button id="ver-clave" type="button" aria-controls="clave">Mostrar</button>
+        </div>
+
+        <p id="estado-acceso" role="status" class="estado-acceso"></p>
+        <button id="enviar-acceso" class="boton boton-acceso" type="submit">Entrar a Tribuna <span aria-hidden="true">→</span></button>
+      </form>
+      <a class="visitante-acceso" href="/">Continuar como visitante <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+</body>
+</html>

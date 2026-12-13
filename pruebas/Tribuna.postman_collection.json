@@ -1,0 +1,1002 @@
+{
+  "info": {
+    "name": "Tribuna | Defensa de subastas",
+    "description": "Ejecutar en orden contra una base demo nueva. Verifica permisos, importación, subida real de JPG, reversión, concurrencia, liquidación y métricas. La imagen de prueba está incluida en frontend/imagenes/cleveland/122167.jpg.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8095",
+      "type": "string"
+    },
+    {
+      "key": "clavemoderador",
+      "value": "moderador-demo",
+      "type": "string"
+    },
+    {
+      "key": "clavepostor1",
+      "value": "postor1-demo",
+      "type": "string"
+    },
+    {
+      "key": "clavepostor2",
+      "value": "postor2-demo",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Sala y permisos",
+      "item": [
+        {
+          "name": "Salud",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La API está lista\", () => {",
+                  "    pm.expect(pm.response.json().estado).to.eql('ok');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "Consultar opciones de acceso de la demo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Publica solo los nombres de las cuentas demo\", () => {",
+                  "    const opciones = pm.response.json();",
+                  "    pm.expect(opciones).to.have.all.keys('cuentas_demo');",
+                  "    pm.expect(opciones.cuentas_demo).to.have.members(['moderador', 'postor1', 'postor2']);",
+                  "    pm.expect(pm.response.headers.get('Cache-Control')).to.eql('no-store');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/acceso"
+          }
+        },
+        {
+          "name": "Leer la sala pública",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Existe un lote limpio con precio base de 100\", () => {",
+                  "    const activo = pm.response.json().find(lote => lote.estado === 'abierta');",
+                  "    pm.expect(activo).to.include({precio: 100, minimo: 110, total_pujas: 0});",
+                  "    pm.variables.set('loteActivo', String(activo.id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/lotes"
+          }
+        },
+        {
+          "name": "Rechazar puja de visitante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 401\", () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lotes/{{loteActivo}}/pujas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 110\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Rechazar credenciales incorrectas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 401\", () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "postor1",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "demostracion-incorrecta",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ingresar como moderador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Guarda un token temporal de la ejecución\", () => {",
+                  "    const salida = pm.response.json();",
+                  "    pm.expect(salida.token_type).to.eql('bearer');",
+                  "    pm.expect(salida.access_token).to.be.a('string').and.not.empty;",
+                  "    pm.variables.set('moderadorToken', salida.access_token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "moderador",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{clavemoderador}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ingresar como postor1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Guarda un token temporal de la ejecución\", () => {",
+                  "    const salida = pm.response.json();",
+                  "    pm.expect(salida.token_type).to.eql('bearer');",
+                  "    pm.expect(salida.access_token).to.be.a('string').and.not.empty;",
+                  "    pm.variables.set('primerToken', salida.access_token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "postor1",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{clavepostor1}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ingresar como postor2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Guarda un token temporal de la ejecución\", () => {",
+                  "    const salida = pm.response.json();",
+                  "    pm.expect(salida.token_type).to.eql('bearer');",
+                  "    pm.expect(salida.access_token).to.be.a('string').and.not.empty;",
+                  "    pm.variables.set('segundoToken', salida.access_token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "postor2",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{clavepostor2}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rechazar puja del moderador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 403\", () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{moderadorToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lotes/{{loteActivo}}/pujas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 110\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Rechazar importación de un postor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 403\", () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{primerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lotes/catalogo",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ficha_id\": 142773,\n  \"base\": 100,\n  \"incremento\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Catálogo y fotografías",
+      "item": [
+        {
+          "name": "Consultar el catálogo externo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Cleveland aporta tres piezas con historia, fuente e imagen\", () => {",
+                  "    const resultado = pm.response.json();",
+                  "    pm.expect(['cleveland', 'parcial', 'respaldo']).to.include(resultado.origen);",
+                  "    pm.expect(resultado.articulos.map(ficha => ficha.id)).to.have.members([142773, 122167, 96612]);",
+                  "    for (const ficha of resultado.articulos) {",
+                  "        pm.expect(ficha.historia).to.be.a('string').and.not.be.empty;",
+                  "        pm.expect(ficha.fuente.startsWith('https://www.clevelandart.org/art/')).to.be.true;",
+                  "        pm.expect(ficha.imagen).to.eql('/estaticos/imagenes/cleveland/' + ficha.id + '.jpg');",
+                  "    }",
+                  "    console.info(`Origen del catálogo: ${resultado.origen}`);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{moderadorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/catalogo?actualizar=true"
+          }
+        },
+        {
+          "name": "Importar el reloj solar de Cleveland",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Importa una pieza en borrador\", () => {",
+                  "    const lote = pm.response.json();",
+                  "    pm.expect(lote).to.include({estado: 'borrador', base: 85, incremento: 5, titulo: 'Reloj solar de bolsillo Butterfield'});",
+                  "    pm.expect(lote.fuente).to.eql('https://www.clevelandart.org/art/1942.490');",
+                  "    pm.expect(lote.imagen).to.eql('/estaticos/imagenes/cleveland/122167.jpg');",
+                  "    pm.expect(lote.descripcion).to.include('26 ciudades europeas');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{moderadorToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lotes/catalogo",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ficha_id\": 122167,\n  \"base\": 85,\n  \"incremento\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear lote manual con foto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"La foto queda asociada al borrador\", () => {",
+                  "    const lote = pm.response.json();",
+                  "    pm.expect(lote).to.include({estado: 'borrador', titulo: 'Pieza de prueba manual'});",
+                  "    pm.variables.set('loteManual', String(lote.id));",
+                  "    pm.expect(lote.imagen).to.eql(`/api/lotes/${lote.id}/foto`);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{moderadorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lotes/manual",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "titulo",
+                  "value": "Pieza de prueba manual",
+                  "type": "text"
+                },
+                {
+                  "key": "descripcion",
+                  "value": "Subida de una foto real durante la demostración.",
+                  "type": "text"
+                },
+                {
+                  "key": "base",
+                  "value": "90",
+                  "type": "text"
+                },
+                {
+                  "key": "incremento",
+                  "value": "10",
+                  "type": "text"
+                },
+                {
+                  "key": "foto",
+                  "src": "frontend/imagenes/cleveland/122167.jpg",
+                  "type": "file"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Descargar la foto subida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Sirve la imagen validada como JPEG\", () => {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('image/jpeg');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/lotes/{{loteManual}}/foto"
+          }
+        },
+        {
+          "name": "Rechazar segundo lote abierto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 409\", () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Devuelve OTRA_SUBASTA_ACTIVA\", () => {",
+                  "    pm.expect(pm.response.json().codigo).to.eql('OTRA_SUBASTA_ACTIVA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{moderadorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lotes/{{loteManual}}/abrir"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Consistencia y concurrencia",
+      "item": [
+        {
+          "name": "Rechazar una puja fuera del saldo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 409\", () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Devuelve SALDO_INSUFICIENTE\", () => {",
+                  "    pm.expect(pm.response.json().codigo).to.eql('SALDO_INSUFICIENTE');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{primerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lotes/{{loteActivo}}/pujas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 600\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Simular fallo después de insertar la puja",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 500\", () => {",
+                  "    pm.response.to.have.status(500);",
+                  "});",
+                  "pm.test(\"Devuelve FALLO_SIMULADO\", () => {",
+                  "    pm.expect(pm.response.json().codigo).to.eql('FALLO_SIMULADO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{primerToken}}"
+              },
+              {
+                "key": "X-Demo-Fallar",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lotes/{{loteActivo}}/pujas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 110\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Verificar reversión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La puja fallida no cambia liderazgo ni historial\", () => {",
+                  "    const lote = pm.response.json();",
+                  "    pm.expect(lote).to.include({precio: 100, lider: null, total_pujas: 0});",
+                  "    pm.expect(lote.historial).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/lotes/{{loteActivo}}"
+          }
+        },
+        {
+          "name": "Enviar dos pujas en paralelo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Dos postores simultáneos producen una sola puja ganadora', function (done) {",
+                  "    const primerPostor = pm.variables.get('primerToken');",
+                  "    const segundoPostor = pm.variables.get('segundoToken');",
+                  "    const url = pm.variables.get('baseUrl').replace(/\\/$/, '') + '/api/lotes/' + pm.variables.get('loteActivo') + '/pujas';",
+                  "    const enviar = (token) => new Promise((resolve, reject) => {",
+                  "        pm.sendRequest({url, method: 'POST',",
+                  "            header: {Authorization: `Bearer ${token}`, 'Content-Type': 'application/json'},",
+                  "            body: {mode: 'raw', raw: JSON.stringify({monto: 110})}",
+                  "        }, (error, respuesta) => error ? reject(error) : resolve({token, respuesta}));",
+                  "    });",
+                  "    Promise.all([enviar(primerPostor), enviar(segundoPostor)]).then((respuestas) => {",
+                  "        pm.expect(respuestas.map(({respuesta}) => respuesta.code).sort()).to.eql([201, 409]);",
+                  "        const aceptada = respuestas.find(({respuesta}) => respuesta.code === 201);",
+                  "        const rechazada = respuestas.find(({respuesta}) => respuesta.code === 409);",
+                  "        pm.expect(rechazada.respuesta.json()).to.include({codigo: 'PUJA_INSUFICIENTE', minimo: 120});",
+                  "        pm.expect(aceptada.respuesta.json()).to.include({precio: 110, total_pujas: 1});",
+                  "        const traza = aceptada.respuesta.headers.get('X-Trace-Id');",
+                  "        pm.expect(traza).to.match(/^[0-9a-f]{32}$/);",
+                  "        pm.expect(traza).not.to.eql(pm.response.headers.get('X-Trace-Id'));",
+                  "        pm.expect(traza).not.to.eql(rechazada.respuesta.headers.get('X-Trace-Id'));",
+                  "        pm.variables.set('tokenGanador', aceptada.token);",
+                  "        pm.variables.set('tokenOtro', rechazada.token);",
+                  "        pm.variables.set('ganador', aceptada.respuesta.json().lider);",
+                  "        console.info(`Puja aceptada. Traza ${traza}`);",
+                  "    }).then(() => done(), done);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/lotes/{{loteActivo}}"
+          }
+        },
+        {
+          "name": "Comprobar liderazgo y mínimo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"El historial y el precio del lote son consistentes\", () => {",
+                  "    const lote = pm.response.json();",
+                  "    pm.expect(lote).to.include({precio: 110, minimo: 120, lider: pm.variables.get('ganador')});",
+                  "    pm.expect(lote.historial).to.have.lengthOf(1);",
+                  "    pm.expect(lote.historial[0].postor).to.eql(lote.lider);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/lotes/{{loteActivo}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Liquidación y observabilidad",
+      "item": [
+        {
+          "name": "Cerrar y adjudicar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"El lote queda adjudicado\", () => {",
+                  "    pm.expect(pm.response.json()).to.include({estado: 'cerrada', precio: 110, lider: pm.variables.get('ganador')});",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{moderadorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lotes/{{loteActivo}}/cerrar"
+          }
+        },
+        {
+          "name": "Rechazar segundo cierre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 409\", () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Devuelve LOTE_NO_ABIERTO\", () => {",
+                  "    pm.expect(pm.response.json().codigo).to.eql('LOTE_NO_ABIERTO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{moderadorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lotes/{{loteActivo}}/cerrar"
+          }
+        },
+        {
+          "name": "Ver saldo del ganador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Descuenta 110 créditos una sola vez\", () => {",
+                  "    pm.expect(pm.response.json().saldo).to.eql(390);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenGanador}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/perfil"
+          }
+        },
+        {
+          "name": "Ver saldo del otro postor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Conserva sus 500 créditos\", () => {",
+                  "    pm.expect(pm.response.json().saldo).to.eql(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenOtro}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/perfil"
+          }
+        },
+        {
+          "name": "Rechazar puja posterior al cierre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 409\", () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Devuelve LOTE_NO_ABIERTO\", () => {",
+                  "    pm.expect(pm.response.json().codigo).to.eql('LOTE_NO_ABIERTO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenOtro}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lotes/{{loteActivo}}/pujas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 120\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Abrir el lote cargado con foto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"El nuevo lote queda abierto tras cerrar el anterior\", () => {",
+                  "    pm.expect(pm.response.json().estado).to.eql('abierta');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{moderadorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lotes/{{loteManual}}/abrir"
+          }
+        },
+        {
+          "name": "Consultar métricas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Prometheus recibe pujas, solicitudes y latencia\", () => {",
+                  "    for (const nombre of ['subasta_pujas_total','subasta_solicitudes_total','subasta_respuesta_seconds_bucket']) {",
+                  "        pm.expect(pm.response.text()).to.include(nombre);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/metrics"
+          }
+        }
+      ]
+    }
+  ]
+}
