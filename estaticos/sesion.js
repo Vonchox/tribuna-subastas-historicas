@@ -1,5 +1,5 @@
 const claveSesion = "tribuna.historica.pages.sesion";
-const servidorApi = "https://promotions-heavily-substance-consistent.trycloudflare.com";
+const servidorApi = "https://d97bed68863755.app.lhr.life";
 
 export function urlDeFoto(ruta) {
   return ruta.startsWith("/api/") ? new URL(ruta, servidorApi).href : new URL(ruta.slice(1), new URL("../", import.meta.url)).href;

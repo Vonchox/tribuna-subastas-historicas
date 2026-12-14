@@ -1,4 +1,4 @@
-import { api, guardarToken, leerToken, loteDeLaUrl, urlDeFoto } from "./sesion.js";
+import { api, guardarToken, leerToken, loteDeLaUrl, urlDeFoto } from "./sesion.js?v=ad86026945";
 
 const $ = (id) => document.getElementById(id);
 const app = { token: leerToken(), perfil: null, elegido: loteDeLaUrl(), lote: null, lotes: [], ronda: 0, firmaLotes: "", firmaPujas: "" };

@@ -1,4 +1,4 @@
-import { api, guardarToken, loteDeLaUrl } from "./sesion.js";
+import { api, guardarToken, loteDeLaUrl } from "./sesion.js?v=ad86026945";
 
 const form = document.getElementById("formulario-acceso");
 const usuario = document.getElementById("usuario");
